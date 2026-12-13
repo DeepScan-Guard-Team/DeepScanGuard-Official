@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepScan-Guard</title>
+<meta name="claude:search" content="Clickable front end for DeepScan-Guard, a web product that checks lung CT scans for deepfake tampering such as injected or removed nodules. Visitors move through a marketing site, pricing, sign in, and a hospital workspace with dashboard, upload and scan flow, heatmap report viewer, history, team, billing and account pages. Clinical blue and white with dark CT film images and magenta heatmaps. Sample data only, like a SaaS product demo or medical imaging app prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Schibsted+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1015);--soft:light-dark(#f3f5f8,#151a21);--card:light-dark(#ffffff,#181e26);
+--ink:light-dark(#0c1320,#e8edf3);--mut:light-dark(#4a5566,#9aa6b5);--line:light-dark(#dce2ea,#29313c);
+--blue:light-dark(#1450a3,#7aa7ff);--blue-ink:light-dark(#ffffff,#081631);--band:light-dark(#1450a3,#0f2a57);--band2:light-dark(#0f3f84,#0b2147);
+--heat:light-dark(#c2185b,#ff6fa3);--heat-bg:light-dark(#fce7ef,#3a1424);
+--ok:light-dark(#0f766e,#4fd1c0);--ok-bg:light-dark(#e2f4f1,#0f2f2c);
+--warn:light-dark(#9a5800,#f2b25a);--warn-bg:light-dark(#fdf1de,#36260e);
+--film:#05070a;--r:10px;
+--hd:'Schibsted Grotesk',system-ui,sans-serif;--tx:'Public Sans',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--tx);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--hd);line-height:1.08;margin:0 0 .5em;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5vw,54px);font-weight:800}h2{font-size:clamp(26px,3.2vw,38px);font-weight:700}h3{font-size:20px;font-weight:700}h4{font-size:16px}
+p{margin:0 0 1em;max-width:68ch}a{color:var(--blue)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:80px}
+img,canvas,svg{display:block;max-width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.mut{color:var(--mut)}.sm{font-size:14px}.xs{font-size:13px}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
+.band :focus-visible,.authside :focus-visible{outline-color:#fff}
+h1:focus{outline:none}
+.skip{position:absolute;left:12px;top:-60px;z-index:99;background:var(--ink);color:var(--bg);border:0;padding:10px 14px;border-radius:8px;font:inherit}
+.skip:focus{top:12px}
+/* buttons + forms */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid transparent;font:600 15px/1 var(--tx);text-decoration:none;cursor:pointer;background:var(--blue);color:var(--blue-ink);transition:background .15s,transform .15s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{background:var(--soft)}
+.btn.white{background:#fff;color:#0f3f84}.btn.line-w{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.btn.danger{background:var(--heat);color:#fff}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 6px}
+input,select,textarea{width:100%;font:16px/1.4 var(--tx);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:11px 12px;min-height:44px}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}
+input[aria-invalid=true]{border-color:var(--heat)}
+.err{color:var(--heat);font-size:14px;margin:6px 0 0;font-weight:500}
+.field{margin-bottom:18px}
+.hint{font-size:13px;color:var(--mut);margin-top:6px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px}
+.check input{width:20px;min-height:20px;height:20px;margin-top:2px;accent-color:var(--blue)}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.toggle:first-child{border-top:0}
+.sw{appearance:none;width:46px;min-width:46px;height:28px;min-height:28px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;padding:0;border:0;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.sw:checked{background:var(--blue)}.sw:checked::after{transform:translateX(18px)}
+.sw:disabled{opacity:.6;cursor:not-allowed}
+/* chips */
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap;background:var(--soft);color:var(--mut)}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.t{background:var(--heat-bg);color:var(--heat)}.chip.a{background:var(--ok-bg);color:var(--ok)}
+.chip.w{background:var(--warn-bg);color:var(--warn)}.chip.f{background:var(--soft);color:var(--mut)}
+/* top nav */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top.on-band{background:var(--band);border-color:transparent;color:#fff}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:800 19px var(--hd);color:inherit;text-decoration:none;letter-spacing:-.02em;white-space:nowrap}
+.logo svg{width:30px;height:30px}
+.nav{display:flex;gap:4px;margin-left:auto;align-items:center;flex-wrap:wrap}
+.nav a.l{color:inherit;text-decoration:none;font-weight:500;padding:10px 12px;border-radius:8px;font-size:15px}
+.nav a.l:hover,.nav a.l[aria-current=page]{background:color-mix(in srgb,currentColor 10%,transparent)}
+.menu{display:none;background:none;border:1.5px solid currentColor;color:inherit;border-radius:8px;min-height:44px;min-width:44px;margin-left:auto;font:600 14px var(--tx);cursor:pointer}
+@media(max-width:860px){.menu{display:block}.nav{display:none;position:absolute;left:0;right:0;top:68px;background:var(--bg);color:var(--ink);flex-direction:column;align-items:stretch;padding:12px 16px 20px;border-bottom:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.12)}.nav.open{display:flex}.nav .btn{margin-top:6px}}
+/* bands */
+.band{background:var(--band);color:#fff}
+.band p{color:rgba(255,255,255,.86)}
+.hero{padding:clamp(36px,6vw,80px) 0 clamp(48px,7vw,96px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(38px,5.4vw,62px);max-width:14ch}
+.hero .lede{font-size:clamp(17px,1.6vw,19px);max-width:46ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:36px;font-size:14px;color:rgba(255,255,255,.8)}
+.facts b{display:block;color:#fff;font:700 15px var(--tx)}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+/* film viewer */
+.film{background:var(--film);border-radius:14px;padding:12px;color:#d9dee6;box-shadow:0 30px 60px -20px rgba(0,0,0,.55)}
+.film canvas{width:100%;aspect-ratio:1;border-radius:6px;background:#000}
+.film .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 4px 4px;font-size:14px}
+.film .bar output{font-variant-numeric:tabular-nums;min-width:8ch;color:#fff;font-weight:600}
+.film input[type=range]{flex:1 1 160px;min-height:28px;padding:0;border:0;background:none;accent-color:#ff6fa3}
+.film .tb{background:#1b2029;color:#e8edf3;border:1px solid #2f3846;border-radius:99px;min-height:36px;padding:0 14px;font:600 13px var(--tx);cursor:pointer}
+.film .tb[aria-pressed=true]{background:#ff6fa3;color:#1a0610;border-color:#ff6fa3}
+.film .tb:focus-visible{outline-color:#fff}
+.readout{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 4px 2px;font-size:14px;border-top:1px solid #222a35;margin-top:10px}
+.readout b{color:#ff8db6}
+/* sections */
+section.s{padding:clamp(56px,8vw,104px) 0}
+.s.soft{background:var(--soft)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+@media(max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+.big{font:800 clamp(52px,8vw,96px)/1 var(--hd);letter-spacing:-.03em;color:var(--heat)}
+.stat{border-top:2px solid var(--ink);padding-top:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:32px;margin-top:32px}
+.steps{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;counter-reset:st;background:var(--line);border:2px solid var(--line);border-radius:var(--r);overflow:hidden}
+.steps li{background:var(--bg);padding:26px 22px 28px;counter-increment:st}
+.steps li::before{content:counter(st);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--blue);color:var(--blue-ink);font:700 16px var(--hd);margin-bottom:16px}
+.steps p{font-size:15px;color:var(--mut);margin:0}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 40px;margin-top:40px}
+.feat h3{font-size:18px}.feat p{color:var(--mut);font-size:15px;margin:0}
+.feat svg{width:28px;height:28px;color:var(--blue);margin-bottom:12px}
+@media(max-width:900px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.feat{grid-template-columns:minmax(0,1fr)}}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px}
+.roles>div{border:1.5px solid var(--line);border-radius:var(--r);padding:24px;background:var(--card)}
+.roles ul{padding-left:18px;margin:10px 0 0;color:var(--mut);font-size:15px}
+@media(max-width:820px){.roles{grid-template-columns:minmax(0,1fr)}}
+.endcta{padding:clamp(56px,8vw,96px) 0}
+.endcta .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.endcta h2{max-width:20ch;margin:0}
+footer{border-top:1px solid var(--line);padding:48px 0 32px;font-size:14px;color:var(--mut)}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:28px}
+footer h4{color:var(--ink);font-size:14px;margin-bottom:10px}
+footer ul{list-style:none;padding:0;margin:0}footer li{margin:6px 0}
+footer a{color:var(--mut);text-decoration:none}footer a:hover{color:var(--ink);text-decoration:underline}
+footer .legal{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:720px){footer .cols{grid-template-columns:1fr 1fr}}
+/* report preview on home */
+.mini{border:1.5px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.mini .hd{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.mini .bd{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;padding:20px}
+@media(max-width:560px){.mini .bd{grid-template-columns:minmax(0,1fr)}}
+/* pricing */
+.seg{display:inline-flex;background:var(--soft);border-radius:99px;padding:4px;gap:4px;border:1px solid var(--line)}
+.seg button{border:0;background:none;font:600 14px var(--tx);color:var(--mut);padding:0 16px;min-height:38px;border-radius:99px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px;align-items:stretch}
+.plan{border:1.5px solid var(--line);border-radius:14px;padding:28px;display:flex;flex-direction:column;background:var(--card)}
+.plan.hi{border-color:var(--blue);box-shadow:0 0 0 1.5px var(--blue)}
+.plan .price{font:800 44px/1 var(--hd);margin:14px 0 4px;letter-spacing:-.02em}
+.plan ul{list-style:none;padding:0;margin:20px 0 24px;font-size:15px;flex:1}
+.plan li{padding:7px 0 7px 26px;position:relative;border-top:1px solid var(--line)}
+.plan li::before{content:"";position:absolute;left:2px;top:14px;width:12px;height:7px;border-left:2px solid var(--blue);border-bottom:2px solid var(--blue);transform:rotate(-45deg)}
+.flag{font-size:13px;font-weight:600;color:var(--blue)}
+@media(max-width:900px){.plans{grid-template-columns:minmax(0,1fr)}}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;font-weight:600;color:var(--mut)}
+td.c,th.c{text-align:center}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px;list-style-position:outside}
+details p{color:var(--mut)}
+/* auth */
+.auth{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh}
+.authform{padding:clamp(24px,4vw,56px) clamp(24px,6vw,88px);display:flex;flex-direction:column;gap:40px}
+.authform form{max-width:420px;width:100%;margin:auto}
+.authside{background:var(--band);color:#fff;padding:clamp(24px,5vw,64px);display:flex;flex-direction:column;justify-content:center;gap:28px}
+.authside .film{max-width:440px}
+.authside p{color:rgba(255,255,255,.85);max-width:40ch}
+.or{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:13px;margin:20px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.meter{height:6px;background:var(--soft);border-radius:9px;margin-top:8px;overflow:hidden}.meter i{display:block;height:100%;width:0;transition:width .2s,background .2s}
+@media(max-width:860px){.auth{grid-template-columns:minmax(0,1fr)}.authside{display:none}}
+/* app shell */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh;background:linear-gradient(90deg,var(--soft) 248px,var(--bg) 248px)}
+td{overflow-wrap:anywhere}
+.side{background:var(--soft);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.side .logo{padding:6px 10px 18px}
+.side nav{display:flex;flex-direction:column;gap:2px}
+.side a.i{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:500;font-size:15px;min-height:44px}
+.side a.i svg{width:20px;height:20px;color:var(--mut);flex:none}
+.side a.i:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.side a.i[aria-current=page]{background:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.08);font-weight:600}
+.side a.i[aria-current=page] svg{color:var(--blue)}
+.side .badge{margin-left:auto;background:var(--heat);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px}
+.side .who{margin-top:auto;padding:14px 10px 4px;border-top:1px solid var(--line);font-size:14px}
+.side .who b{display:block}
+.av{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--blue);color:var(--blue-ink);font:700 14px var(--hd);flex:none}
+.app-main{padding:clamp(20px,3.5vw,44px) clamp(16px,3.5vw,48px) 64px;max-width:1280px;width:100%}
+.demo{background:var(--warn-bg);color:var(--warn);font-size:13px;padding:8px 14px;border-radius:8px;margin-bottom:24px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.ph h1{font-size:clamp(28px,3.4vw,40px);margin:0}
+.ph p{margin:6px 0 0;color:var(--mut)}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:sticky;height:auto;flex-direction:row;align-items:center;padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);z-index:20;overflow-x:auto}.side .logo{padding:0 8px 0 0}.app{background:none}.side .logo span{display:none}.side nav,.side .logo{flex:none}.side nav{flex-direction:row}.side a.i{flex:none;white-space:nowrap;padding:8px 10px}.rows a{flex-wrap:wrap}.rows a>span:last-child{flex-direction:row!important;flex-wrap:wrap;width:100%;padding-left:62px}.side a.i svg{display:none}.side .who{display:none}}
+.panel{border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);padding:22px}
+.panel>h2,.panel>h3{font-size:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.grid2.eq{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1000px){.grid2,.grid2.eq{grid-template-columns:minmax(0,1fr)}}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.kpi{border:1.5px solid var(--line);border-radius:var(--r);padding:18px 20px;background:var(--card)}
+.kpi .v{font:800 36px/1.1 var(--hd);margin:6px 0 2px;letter-spacing:-.02em}
+.kpi.hot .v{color:var(--heat)}
+.kpi .d{font-size:13px;color:var(--mut)}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chart{display:flex;align-items:flex-end;gap:10px;height:190px;padding-top:10px;border-bottom:1.5px solid var(--line)}
+.chart .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+.chart .col i{display:block;background:color-mix(in srgb,var(--blue) 70%,transparent);border-radius:4px 4px 0 0}
+.chart .col i.t{background:var(--heat);border-radius:0}
+.chart .col span{position:absolute;top:-4px;left:0;right:0;text-align:center;font-size:12px;color:var(--mut);transform:translateY(-100%)}
+.axis{display:flex;gap:10px;font-size:12px;color:var(--mut);margin-top:6px}.axis span{flex:1;text-align:center}
+.key{display:flex;gap:16px;font-size:13px;color:var(--mut);margin-top:12px;flex-wrap:wrap}.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.rows{list-style:none;padding:0;margin:0}
+.rows li{border-top:1px solid var(--line)}
+.rows li:first-child{border-top:0}
+.rows a{display:flex;gap:14px;align-items:center;padding:12px 4px;text-decoration:none;color:inherit;border-radius:8px}
+.rows a:hover{background:var(--soft)}
+.thumb{width:48px;height:48px;border-radius:6px;background:#000;flex:none}
+.grow{flex:1}
+.empty{text-align:center;padding:48px 20px;color:var(--mut)}
+.empty h3{color:var(--ink)}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.toolbar input{max-width:340px}
+.fchips{display:flex;gap:6px;flex-wrap:wrap}
+.fchips button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;min-height:38px;padding:0 14px;font:500 14px var(--tx);cursor:pointer}
+.fchips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+tr.link{cursor:pointer}tr.link:hover td{background:var(--soft)}
+td a.rid{font-weight:600;text-decoration:none;color:var(--ink)}
+/* scan flow */
+.stepper{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 28px;flex-wrap:wrap}
+.stepper li{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--mut);padding:6px 14px 6px 6px;border-radius:99px;background:var(--soft)}
+.stepper li b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);color:var(--ink);font-size:13px}
+.stepper li[aria-current=step]{color:var(--ink);background:color-mix(in srgb,var(--blue) 14%,var(--bg))}
+.stepper li[aria-current=step] b,.stepper li.done b{background:var(--blue);color:var(--blue-ink)}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;border:2px dashed var(--line);border-radius:14px;padding:48px 20px;cursor:pointer;background:var(--soft);transition:border-color .15s,background .15s}
+.drop.over,.drop:hover{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 7%,var(--bg))}
+.drop svg{width:44px;height:44px;color:var(--blue)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.samples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.samples button{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);padding:12px;cursor:pointer;font:inherit}
+.samples button:hover{border-color:var(--blue)}
+.samples button[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 1.5px var(--blue)}
+@media(max-width:700px){.samples{grid-template-columns:minmax(0,1fr)}}
+.files{list-style:none;padding:0;margin:14px 0 0;font-size:14px}
+.files li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.alert{border-radius:var(--r);padding:14px 16px;font-size:15px;margin:16px 0;border:1.5px solid}
+.alert.e{background:var(--heat-bg);color:var(--heat);border-color:color-mix(in srgb,var(--heat) 35%,transparent)}
+.alert.i{background:color-mix(in srgb,var(--blue) 8%,var(--bg));border-color:color-mix(in srgb,var(--blue) 30%,transparent)}
+.alert.w{background:var(--warn-bg);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.alert b{display:block;margin-bottom:2px}
+.stages{list-style:none;padding:0;margin:20px 0 0}
+.stages li{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line);color:var(--mut)}
+.stages li .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.stages li.run{color:var(--ink);font-weight:600}.stages li.run .dot{border-color:var(--blue);border-top-color:transparent;animation:spin .8s linear infinite}
+.stages li.ok{color:var(--ink)}.stages li.ok .dot{background:var(--blue);border-color:var(--blue)}
+.stages li.ok .dot::after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.prog{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+/* report */
+.verdict{border-radius:14px;padding:22px 24px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:20px}
+.verdict.t{background:var(--heat-bg)}.verdict.a{background:var(--ok-bg)}.verdict.f{background:var(--soft)}
+.verdict h2{margin:0;font-size:clamp(24px,3vw,32px)}
+.verdict.t h2{color:var(--heat)}.verdict.a h2{color:var(--ok)}
+.gauge{text-align:right}
+.gauge .v{font:800 44px/1 var(--hd);letter-spacing:-.02em}
+.meterbar{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--ok) 0 50%,var(--heat) 50% 100%);position:relative;margin-top:10px;width:220px;max-width:100%}
+.meterbar i{position:absolute;top:-5px;width:4px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-50%)}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0;font-size:15px}
+dl.kv dt{color:var(--mut)}dl.kv dd{margin:0;font-weight:500}
+.rv{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.rv button{flex:1 1 100px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;min-height:44px;font:600 14px var(--tx);cursor:pointer}
+.rv button[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,var(--bg))}
+.trail{list-style:none;padding:0;margin:0;font-size:14px}
+.trail li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.trail li:first-child{border-top:0}
+.trail time{color:var(--mut)}
+.disc{font-size:13px;color:var(--mut);border-left:3px solid var(--line);padding-left:12px;margin-top:20px}
+.seats{height:12px;background:var(--soft);border-radius:99px;overflow:hidden;margin:10px 0 6px}.seats i{display:block;height:100%;background:var(--blue)}
+/* dialog + toast */
+dialog{border:0;border-radius:14px;padding:28px;max-width:460px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(6,12,24,.55)}
+dialog .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:calc(100% - 32px)}
+#toast.on{opacity:1;transform:translateX(-50%)}
+/* 404 */
+.nf{min-height:calc(100vh - 68px);display:grid;place-items:center;padding:48px 0}
+.nf .wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:48px;align-items:center}
+@media(max-width:760px){.nf .wrap{grid-template-columns:minmax(0,1fr)}}
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:20px;margin-top:28px}
+.team>div{border-top:2px solid var(--ink);padding-top:16px}
+.road{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.road li{border-top:4px solid var(--line);padding-top:14px}
+.road li.now{border-color:var(--blue)}.road li.done{border-color:var(--ink)}
+@media(max-width:760px){.road{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<button class="skip" data-act="skip">Skip to content</button>
+<div id="root"><p style="padding:40px;font-family:system-ui">Loading DeepScan-Guard…</p></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let store={};try{store=JSON.parse(localStorage.getItem('dsg-v1')||'{}')||{}}catch(e){}
+const save=()=>{try{localStorage.setItem('dsg-v1',JSON.stringify(store))}catch(e){}};
+store.reviews=store.reviews||{};store.added=store.added||[];store.members=store.members||[];store.audit=store.audit||[];store.prefs=store.prefs||{};
+const user=()=>Object.assign({name:'Dr. Hira Saleem',email:'hira.saleem@northfield.example',title:'Consultant radiologist',hospital:'Northfield Teaching Hospital',role:'Hospital admin'},store.user||{});
+const initials=n=>n.replace(/^Dr\.?\s*/,'').split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+
+/* ---------- sample data (from the public CT-GAN dataset's structure) ---------- */
+const S=[
+ {id:'2417',cs:'Case 7F3A',series:'EXP1 · scan 1003',at:'2026-12-13T09:42',by:'Dr. Hira Saleem',v:'tampered',score:.94,slices:164,f:[{x:.31,y:.45,z:.53,k:'injected',c:.94,mm:11}],review:'pending',pr:'Urgent'},
+ {id:'2416',cs:'Case 2B90',series:'EXP2 · scan 1012',at:'2026-12-13T08:15',by:'Dr. Omar Javed',v:'authentic',score:.06,slices:212,f:[],review:'pending',pr:'Routine'},
+ {id:'2415',cs:'Case C41D',series:'EXP1 · scan 1047',at:'2026-12-12T16:03',by:'Dr. Hira Saleem',v:'tampered',score:.81,slices:188,f:[{x:.68,y:.47,z:.42,k:'removed',c:.81,mm:9}],review:'agreed',pr:'Routine'},
+ {id:'2414',cs:'Case 91EE',series:'EXP1 · scan 1021',at:'2026-12-12T11:27',by:'Dr. Sana Iqbal',v:'authentic',score:.11,slices:150,f:[],review:'agreed',pr:'Routine'},
+ {id:'2413',cs:'Case 5A07',series:'EXP1 · scan 1068',at:'2026-12-11T14:50',by:'Dr. Omar Javed',v:'tampered',score:.72,slices:241,f:[{x:.35,y:.40,z:.36,k:'injected',c:.72,mm:14},{x:.64,y:.56,z:.61,k:'injected',c:.58,mm:8}],review:'escalated',pr:'Urgent'},
+ {id:'2412',cs:'Case E3F1',series:'Uploaded series',at:'2026-12-11T10:05',by:'Dr. Sana Iqbal',v:'failed',score:null,slices:38,f:[],review:'none',err:'This series has 38 slices at 5 mm spacing. DeepScan-Guard needs a chest CT with slice spacing of 2.5 mm or less. Upload the thin-slice reconstruction instead.'},
+ {id:'2411',cs:'Case 0D6C',series:'EXP2 · scan 1004',at:'2026-12-10T15:31',by:'Dr. Hira Saleem',v:'authentic',score:.03,slices:176,f:[],review:'agreed',pr:'Routine'},
+ {id:'2410',cs:'Case 77B2',series:'EXP1 · scan 1033',at:'2026-12-09T09:12',by:'Dr. Bilal Ahmed',v:'tampered',score:.67,slices:199,f:[{x:.33,y:.55,z:.58,k:'removed',c:.67,mm:7}],review:'disagreed',pr:'Routine'},
+ {id:'2409',cs:'Case 4C1A',series:'EXP2 · scan 1016',at:'2026-12-08T13:40',by:'Dr. Sana Iqbal',v:'authentic',score:.09,slices:160,f:[],review:'agreed',pr:'Routine'},
+ {id:'2408',cs:'Case A812',series:'EXP1 · scan 1059',at:'2026-12-05T10:22',by:'Dr. Omar Javed',v:'authentic',score:.14,slices:230,f:[],review:'agreed',pr:'Routine'},
+ {id:'2407',cs:'Case 3E5F',series:'EXP1 · scan 1012',at:'2026-12-03T17:08',by:'Dr. Hira Saleem',v:'tampered',score:.88,slices:172,f:[{x:.70,y:.43,z:.47,k:'injected',c:.88,mm:12}],review:'agreed',pr:'Urgent'},
+ {id:'2406',cs:'Case 6F20',series:'EXP2 · scan 1009',at:'2026-11-29T12:00',by:'Dr. Bilal Ahmed',v:'authentic',score:.02,slices:181,f:[],review:'agreed',pr:'Routine'},
+];
+const scans=()=>[...store.added,...S].map(s=>Object.assign({},s,store.reviews[s.id]?{review:store.reviews[s.id].st}:{}));
+const byId=id=>scans().find(s=>s.id===id);
+const MEMBERS=[
+ {n:'Dr. Hira Saleem',e:'hira.saleem@northfield.example',r:'Hospital admin',a:'Today'},
+ {n:'Dr. Omar Javed',e:'omar.javed@northfield.example',r:'Doctor',a:'Today'},
+ {n:'Dr. Sana Iqbal',e:'sana.iqbal@northfield.example',r:'Doctor',a:'Yesterday'},
+ {n:'Dr. Bilal Ahmed',e:'bilal.ahmed@northfield.example',r:'Doctor',a:'4 days ago'},
+ {n:'Dr. Maryam Khalid',e:'maryam.khalid@northfield.example',r:'Doctor',a:'2 weeks ago'},
+ {n:'Usman Tariq',e:'usman.tariq@northfield.example',r:'Hospital admin',a:'1 week ago'},
+ {n:'Dr. Zainab Rauf',e:'zainab.rauf@northfield.example',r:'Doctor',a:'Invite sent',p:1},
+];
+const members=()=>[...MEMBERS,...store.members];
+const SEATS=10;
+const AUDIT=[
+ ['2026-12-13T09:44','Dr. Hira Saleem','Viewed report 2417'],
+ ['2026-12-13T09:42','Dr. Hira Saleem','Uploaded scan 2417 (12 identifying tags removed)'],
+ ['2026-12-13T08:16','System','Deleted original images for scan 2416 after processing'],
+ ['2026-12-12T16:20','Dr. Hira Saleem','Agreed with result on report 2415'],
+ ['2026-12-11T15:02','Dr. Omar Javed','Escalated report 2413 to Usman Tariq'],
+ ['2026-12-11T10:06','System','Scan 2412 rejected: slice spacing too wide'],
+ ['2026-12-10T09:00','Usman Tariq','Invited zainab.rauf@northfield.example as Doctor'],
+];
+
+/* ---------- formatting ---------- */
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt=(iso,t=1)=>{const d=new Date(iso);return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`+(t?`, ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`:'')};
+const now=()=>{const d=new Date();const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`};
+const pct=v=>Math.round(v*100)+'%';
+const kindOf=s=>s.f[0]?.k;
+const VCHIP=s=>s.v==='tampered'?`<span class="chip t">Tampered · ${s.f.length>1?s.f.length+' findings':kindOf(s)}</span>`:s.v==='authentic'?'<span class="chip a">No tampering found</span>':s.v==='failed'?'<span class="chip f">Could not analyse</span>':'<span class="chip">Analysing</span>';
+const RV={pending:['Awaiting review','w'],agreed:['Agreed','a'],disagreed:['Disagreed','t'],escalated:['Escalated','w'],none:['Not needed','f']};
+const RCHIP=s=>{const r=RV[s.review]||RV.none;return `<span class="chip ${r[1]}">${r[0]}</span>`};
+const side=f=>f.x<.5?'right lung':'left lung'; // radiological convention: patient's right is image left
+
+/* ---------- procedural CT slice (stands in for real DICOM until the backend exists) ---------- */
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function ct(cv,o){
+ const W=cv.width,c=cv.getContext('2d'),z=o.z??.5,med=o.win==='med',R=rng(o.seed||7),N=rng((o.seed||7)*977+Math.round(z*400));
+ const g=v=>`rgb(${v|0},${v|0},${v|0})`, E=(x,y,rx,ry,r=0)=>{c.beginPath();c.ellipse(x*W,y*W,rx*W,ry*W,r,0,Math.PI*2)};
+ const k=.82+.18*Math.sin(Math.PI*z);
+ c.globalCompositeOperation='source-over';c.fillStyle='#000';c.fillRect(0,0,W,W);
+ c.fillStyle=g(34);c.fillRect(.14*W,.885*W,.72*W,.012*W);
+ E(.5,.53,.43,.325);c.fillStyle=g(med?120:132);c.fill();
+ E(.5,.53,.405,.3);c.fillStyle=g(med?72:96);c.fill();
+ E(.5,.53,.375,.275);c.fillStyle=g(med?128:138);c.fill();
+ c.fillStyle=g(med?235:215);
+ for(let i=0;i<12;i++){const a=(i<6?-2.75+i*.38:.55+(i-6)*.38);E(.5+.36*Math.cos(a),.53+.262*Math.sin(a),.016,.01,a+1.57);c.fill()}
+ const lung=()=>{c.beginPath();c.ellipse(.335*W,.5*W,.135*k*W,.2*k*W,.14,0,Math.PI*2);c.ellipse(.665*W,.5*W,.125*k*W,.19*k*W,-.14,0,Math.PI*2)};
+ lung();c.fillStyle=g(med?6:24);c.fill();
+ c.save();lung();c.clip();
+ for(let i=0;i<190;i++){const x=.18+R()*.64,y=.28+R()*.46,r=.0015+R()*R()*.007,b=med?18+R()*18:62+R()*50;E(x,y+Math.sin(z*6+i)*.006,r,r);c.fillStyle=g(b);c.fill()}
+ for(const f of o.f||[]){const d=Math.abs(z-f.z);
+  if(f.k==='injected'&&d<.06){const rr=.02*Math.sqrt(1-(d/.06)**2)*(f.mm/11);const gr=c.createRadialGradient(f.x*W,f.y*W,0,f.x*W,f.y*W,rr*W*1.4);gr.addColorStop(0,g(med?150:205));gr.addColorStop(.7,g(med?120:165));gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;E(f.x,f.y,rr*1.4,rr*1.4);c.fill()}
+  if(f.k==='removed'&&d<.07){const gr=c.createRadialGradient(f.x*W,f.y*W,0,f.x*W,f.y*W,.04*W);gr.addColorStop(0,`rgba(${med?6:26},${med?6:26},${med?6:26},.95)`);gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;E(f.x,f.y,.04,.04);c.fill()}}
+ c.restore();
+ E(.525,.51,.1*k+.01,.085*k+.01);c.fillStyle=g(med?140:140);c.fill();
+ E(.5,.655,.032,.032);c.fillStyle=g(med?165:150);c.fill();
+ E(.5,.755,.052,.044);c.fillStyle=g(240);c.fill();E(.5,.755,.036,.03);c.fillStyle=g(185);c.fill();
+ c.fillStyle=g(225);c.fillRect(.493*W,.79*W,.014*W,.05*W);
+ E(.5,.265,.032,.014);c.fillStyle=g(215);c.fill();
+ for(let i=0;i<2600;i++){c.fillStyle=`rgba(255,255,255,${N()*.07})`;c.fillRect(N()*W,N()*W,1+N()*1.5,1+N()*1.5)}
+ if(o.heat){c.save();if(o.reveal!=null&&o.reveal<1){c.beginPath();c.rect(0,0,W,o.reveal*W);c.clip()}
+  c.globalCompositeOperation='screen';
+  for(const f of o.f||[]){const d=Math.abs(z-f.z);if(d>=.1)continue;const a=(1-d/.1)*(.55+.45*f.c);const gr=c.createRadialGradient(f.x*W,f.y*W,0,f.x*W,f.y*W,.085*W);
+   gr.addColorStop(0,`rgba(255,236,140,${.95*a})`);gr.addColorStop(.35,`rgba(255,80,150,${.75*a})`);gr.addColorStop(1,'rgba(194,24,91,0)');c.fillStyle=gr;c.fillRect(0,0,W,W)}
+  c.restore()}
+ if(o.reveal!=null&&o.reveal<1){c.fillStyle='rgba(255,111,163,.85)';c.fillRect(0,o.reveal*W-1,W,2);const gr=c.createLinearGradient(0,o.reveal*W-40,0,o.reveal*W);gr.addColorStop(0,'rgba(255,111,163,0)');gr.addColorStop(1,'rgba(255,111,163,.18)');c.fillStyle=gr;c.fillRect(0,o.reveal*W-40,W,40)}
+ if(o.label!==false){const fs=Math.max(10,W*.024);c.font=`500 ${fs}px "Public Sans",sans-serif`;c.fillStyle='rgba(235,240,248,.8)';
+  c.textAlign='left';c.fillText(o.cs||'',fs,fs*1.6);c.fillText(med?'W 400  L 40':'W 1500  L −600',fs,W-fs*.9);
+  c.textAlign='right';c.fillText(`Slice ${Math.max(1,Math.round(z*(o.slices||160)))} / ${o.slices||160}`,W-fs,fs*1.6);c.fillText('Axial',W-fs,W-fs*.9);
+  c.textAlign='center';c.fillText('R',fs*1.2,W/2);c.fillText('L',W-fs*1.2,W/2)}
+}
+const seedOf=id=>parseInt(id,10)*31+7;
+function viewer(el,s,opt={}){
+ // el: container with canvas, range, output, buttons
+ const cv=$('canvas',el),rg=$('input[type=range]',el),out=$('output',el),ro=$('.ro',el);
+ const st={z:s.f[0]?.z??.5,heat:opt.heat??true,win:'lung',reveal:null};
+ const draw=()=>{ct(cv,{seed:seedOf(s.id),z:st.z,f:s.f,heat:st.heat,win:st.win,reveal:st.reveal,cs:s.cs,slices:s.slices});
+  const n=Math.max(1,Math.round(st.z*s.slices));if(out)out.value=`Slice ${n}`;
+  if(ro){const near=s.f.find(f=>Math.abs(f.z-st.z)<.05);ro.innerHTML=near?`<span><b>${near.k==='injected'?'Injected nodule':'Removed nodule'}</b> in the ${side(near)}</span><span>${pct(near.c)} confidence · about ${near.mm} mm</span>`:`<span>No suspicious region on this slice</span><span>${s.f.length?'Use the slider or jump to a finding':'Texture consistent'}</span>`}};
+ if(rg){rg.max=s.slices;rg.value=Math.round(st.z*s.slices);rg.addEventListener('input',()=>{st.z=rg.value/s.slices;draw()})}
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const a=b.dataset.v;
+  if(a==='heat'){st.heat=!st.heat;b.setAttribute('aria-pressed',st.heat)}
+  if(a==='lung'||a==='med'){st.win=a;$$('[data-v=lung],[data-v=med]',el).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===a))}
+  if(a.startsWith('f')){const f=s.f[+a.slice(1)];st.z=f.z;if(rg)rg.value=Math.round(f.z*s.slices)}
+  draw()});
+ if(opt.sweep&&!RM&&s.f.length){const t0=performance.now();const step=t=>{st.reveal=Math.min(1,(t-t0)/2400);draw();if(st.reveal<1)requestAnimationFrame(step);else{st.reveal=null;draw()}};requestAnimationFrame(step)}else draw();
+}
+const filmHTML=(s,{heatBtn=true,win=false,jumps=false,ro=true}={})=>`<div class="film" data-film="${esc(s.id)}">
+ <canvas width="720" height="720" role="img" aria-label="Axial CT slice of ${esc(s.cs)} with tampering heatmap overlay"></canvas>
+ <div class="bar"><label for="rg${esc(s.id)}" style="margin:0;font-weight:500;color:#aeb8c6">Slice</label><input id="rg${esc(s.id)}" type="range" min="1" step="1"><output>Slice</output>
+ ${heatBtn?'<button class="tb" data-v="heat" aria-pressed="true">Heatmap</button>':''}
+ ${win?'<button class="tb" data-v="lung" aria-pressed="true">Lung window</button><button class="tb" data-v="med" aria-pressed="false">Soft tissue</button>':''}</div>
+ ${jumps&&s.f.length?`<div class="bar">${s.f.map((f,i)=>`<button class="tb" data-v="f${i}">Go to finding ${i+1}</button>`).join('')}</div>`:''}
+ ${ro?'<div class="readout ro"></div>':''}</div>`;
+function thumbs(){$$('canvas.thumb').forEach(cv=>{const s=byId(cv.dataset.id);if(!s)return;ct(cv,{seed:seedOf(s.id),z:s.f[0]?.z??.5,f:s.f,heat:s.v==='tampered',label:false})})}
+
+/* ---------- icons ---------- */
+const P={dash:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>',scan:'<path d="M3 7V4a1 1 0 0 1 1-1h3M17 3h3a1 1 0 0 1 1 1v3M21 17v3a1 1 0 0 1-1 1h-3M7 21H4a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="4"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/>',team:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 9M22 21a7 7 0 0 0-4-6.3"/>',bill:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',acct:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',site:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ up:'<path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',heat:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7" opacity=".5"/><circle cx="12" cy="12" r="10.5" opacity=".25"/>',split:'<path d="M12 3v18M5 8l-3 4 3 4M19 8l3 4-3 4"/>',doc:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',check:'<path d="M9 12l2 2 4-4"/><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',log:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'};
+const I=(n,s='')=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${s}>${P[n]}</svg>`;
+const LOGO=`<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="currentColor" opacity=".14"/><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="11.5" cy="16" rx="4.2" ry="6.5" fill="currentColor"/><ellipse cx="20.5" cy="16" rx="4.2" ry="6.5" fill="currentColor"/><circle cx="21" cy="13.5" r="3.4" fill="#ff6fa3"/></svg>`;
+
+/* ---------- shells ---------- */
+let mounts=[];const on=f=>mounts.push(f);
+const signed=()=>!!store.signedIn;
+function topnav(cur,onBand){const L=[['home','Product'],['pricing','Pricing'],['about','About'],['contact','Contact']];
+ return `<header class="top ${onBand?'on-band':''}"><div class="wrap"><a class="logo" href="#home">${LOGO}<span>DeepScan-Guard</span></a>
+ <button class="menu" data-act="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+ <nav class="nav" id="nav" aria-label="Main">${L.map(([h,t])=>`<a class="l" href="#${h}" ${cur===h?'aria-current="page"':''}>${t}</a>`).join('')}
+ ${signed()?`<a class="btn ${onBand?'white':''} sm" href="#dashboard">Open workspace</a>`:`<a class="l" href="#signin">Sign in</a><a class="btn ${onBand?'white':''} sm" href="#signup">Start free trial</a>`}</nav></div></header>`}
+const footer=()=>`<footer><div class="wrap"><div class="cols"><div><a class="logo" href="#home" style="color:var(--ink)">${LOGO}<span>DeepScan-Guard</span></a><p style="margin-top:14px;max-width:36ch">Checks CT scans for deepfake tampering before they are read. It verifies image integrity; it does not diagnose disease.</p></div>
+ <div><h4>Product</h4><ul><li><a href="#home">Overview</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#report-2417">Sample report</a></li><li><a href="#signup">Free trial</a></li></ul></div>
+ <div><h4>Company</h4><ul><li><a href="#about">About</a></li><li><a href="#contact">Contact</a></li></ul></div>
+ <div><h4>Account</h4><ul><li><a href="#signin">Sign in</a></li><li><a href="#dashboard">Workspace</a></li><li><a href="#reset">Reset password</a></li></ul></div></div>
+ <div class="legal"><span>© 2026 DeepScan-Guard. Department of Artificial Intelligence, University of Sialkot.</span><span>Front-end preview with sample data.</span></div></div></footer>`;
+const site=(cur,body,band)=>`${topnav(cur,band)}<main id="main">${body}</main>${footer()}`;
+function app(cur,body){const u=user(),pend=scans().filter(s=>s.review==='pending').length;
+ const L=[['dashboard','Dashboard','dash'],['scan','New scan','scan'],['history','Scan history','hist'],['team','Team','team'],['billing','Billing','bill'],['account','Account','acct']];
+ return `<div class="app"><aside class="side"><a class="logo" href="#home">${LOGO}<span>DeepScan-Guard</span></a><nav aria-label="Workspace">${L.map(([h,t,i])=>`<a class="i" href="#${h}" ${cur===h?'aria-current="page"':''}>${I(i)}${t}${h==='history'&&pend?`<span class="badge" title="${pend} awaiting review">${pend}</span>`:''}</a>`).join('')}
+ <a class="i" href="#home">${I('site')}Website</a><a class="i" href="#signin" data-act="signout">${I('out')}Sign out</a></nav>
+ <div class="who"><div style="display:flex;gap:10px;align-items:center"><span class="av">${esc(initials(u.name))}</span><div><b>${esc(u.name)}</b><span class="mut xs">${esc(u.role)} · ${esc(u.hospital)}</span></div></div></div></aside>
+ <main id="main" class="app-main"><div class="demo"><span>Demo workspace. Scans, people and bills here are sample data; nothing is sent anywhere.</span><span>${esc(u.hospital)}</span></div>${body}</main></div>`}
+
+/* ---------- marketing pages ---------- */
+function home(){const s=byId('2417');on(()=>viewer($('[data-film]'),s,{sweep:1}));on(thumbs);
+ return site('home',`<section class="band hero"><div class="wrap"><div>
+ <h1>Know a CT scan is genuine before anyone reads it.</h1>
+ <p class="lede">DeepScan-Guard checks chest CT scans for deepfake tampering, such as lung nodules that were added or erased by AI, and shows your radiologists exactly where it happened.</p>
+ <div class="cta"><a class="btn white" href="#signup">Start a 14-day trial</a><a class="btn line-w" href="#report-2417">Open a sample report</a></div>
+ <div class="facts"><span><b>Runs on your servers</b>Scans never leave the hospital</span><span><b>Every slice checked</b>3D analysis of the whole chest</span><span><b>Radiologist in the loop</b>Agree, disagree or escalate</span></div>
+ </div>${filmHTML(s)}</div></section>
+ <section class="s"><div class="wrap"><div class="split"><div><h2>A scan can be edited after it leaves the scanner.</h2>
+ <p class="mut">Generative models can insert a convincing tumour into a healthy lung, or erase a real one, in seconds. The change survives in the DICOM file, and nothing in the hospital's imaging archive flags it.</p>
+ <p class="mut">In the published CT-GAN study, radiologists shown tampered scans were misled almost every time, even after being told some scans were fake.</p></div>
+ <div><div class="stats"><div class="stat"><div class="big">99%</div><p>of patients with an injected nodule were diagnosed with cancer by the radiologists.</p></div><div class="stat"><div class="big">94%</div><p>of patients with a removed nodule were declared healthy.</p></div></div>
+ <p class="xs mut" style="margin-top:12px">Source: Mirsky et al., “CT-GAN: Malicious Tampering of 3D Medical Imagery using Deep Learning”, USENIX Security 2019.</p></div></div></div></section>
+ <section class="s soft" id="how"><div class="wrap"><h2>From upload to verdict in four steps</h2><p class="mut">The whole pipeline runs inside your hospital network by default.</p>
+ <ol class="steps"><li><h3>Upload and strip identity</h3><p>Drop a DICOM series. Names, IDs, birth dates and institution tags are removed before analysis starts.</p></li>
+ <li><h3>Read the lungs in 3D</h3><p>The scan is segmented and every region of both lungs is examined as small 3D blocks, not single slices.</p></li>
+ <li><h3>Score and locate</h3><p>Each suspicious region gets a confidence score, a slice position and a label: injected or removed.</p></li>
+ <li><h3>Review and sign off</h3><p>A radiologist confirms, rejects or escalates the result. The decision is logged and the original images are deleted.</p></li></ol></div></section>
+ <section class="s"><div class="wrap"><div class="split" style="align-items:center"><div><h2>A report a radiologist can act on</h2><p class="mut">Every result opens on the exact slice that looks wrong, with a heatmap of the region that drove the decision and a summary written in plain language.</p><a class="btn ghost" href="#report-2417">See the full sample report</a></div>
+ <div class="mini"><div class="hd"><div><b>Report 2417</b> <span class="mut sm">· Case 7F3A · 164 slices</span></div><span class="chip t">Tampered · injected</span></div>
+ <div class="bd"><canvas class="thumb" data-id="2417" width="400" height="400" style="width:100%;height:auto;aspect-ratio:1"></canvas><div><p style="margin-bottom:10px">A lung nodule appears to have been <b>artificially added</b> near slice 87 in the right lung. Its texture and noise do not match the rest of the scan.</p>
+ <dl class="kv"><dt>Confidence</dt><dd>94%</dd><dt>Location</dt><dd>Right lung, slice 87</dd><dt>Size</dt><dd>About 11 mm</dd><dt>Review</dt><dd>Awaiting radiologist</dd></dl></div></div></div></div></div></section>
+ <section class="s soft"><div class="wrap"><h2>Everything a hospital needs around the detector</h2>
+ <div class="feat">${[['heat','Heatmaps on every finding','See which voxels drove the score, overlaid on the original slice in lung or soft-tissue window.'],['split','Injected or removed','Tells you whether a nodule was added or a real one was erased, so you know what to look for.'],['doc','Plain-language reports','A summary a referring doctor can read, plus the technical detail a radiologist needs.'],['check','Radiologist review','Agree, disagree or escalate on each result, with notes, so a person always signs off.'],['log','Audit log','Every upload, view, review and deletion is recorded with who did it and when.'],['lock','Privacy by default','Runs on-premises, removes identifying tags, and deletes uploaded images after processing.']].map(([i,t,d])=>`<div>${I(i)}<h3>${t}</h3><p>${d}</p></div>`).join('')}</div></div></section>
+ <section class="s"><div class="wrap"><h2>Built for the way hospital teams work</h2><p class="mut">Three roles keep access tight and responsibilities clear.</p>
+ <div class="roles"><div><h3>Doctor</h3><p class="mut sm">Radiologists and clinicians</p><ul><li>Upload scans and read reports</li><li>Review and sign off results</li><li>See their own case history</li></ul></div>
+ <div><h3>Hospital admin</h3><p class="mut sm">Department leads, IT</p><ul><li>Invite doctors and manage seats</li><li>Set data retention</li><li>Read the hospital's audit log</li></ul></div>
+ <div><h3>Platform admin</h3><p class="mut sm">DeepScan-Guard operations</p><ul><li>Onboard hospitals</li><li>Manage subscriptions</li><li>Monitor service health</li></ul></div></div></div></section>
+ <section class="band endcta"><div class="wrap"><h2>Check your next 25 scans free.</h2><div class="cta" style="margin:0"><a class="btn white" href="#signup">Start free trial</a><a class="btn line-w" href="#contact">Talk to us about a pilot</a></div></div></section>`,1)}
+
+let yearly=false;
+function pricing(){const pr=m=>yearly?Math.round(m*.85):m;
+ const plans=[['Clinic','For imaging centres and small practices.',99,'per seat / month','1 to 5 seats',['150 scans a month per seat','Heatmap and plain-language reports','Radiologist review','90-day report history','Email support'],0],
+  ['Hospital','For radiology departments with several readers.',79,'per seat / month','6 to 50 seats',['Unlimited scans','Everything in Clinic','Hospital admin and audit log','Custom data retention','On-premises installation','Priority support'],1],
+  ['Network','For groups running several hospitals.',null,'custom contract','50+ seats',['Multiple hospitals in one account','Platform-wide reporting','Dedicated deployment support','Security review and DPA','Uptime commitment'],0]];
+ return site('pricing',`<section class="s" style="padding-bottom:40px"><div class="wrap"><h1>Pricing that scales with your readers</h1><p class="mut" style="font-size:18px">Pay per radiologist seat. Every plan starts with a 14-day trial and 25 free scans.</p>
+ <div class="seg" role="group" aria-label="Billing period"><button data-act="period" data-y="0" aria-pressed="${!yearly}">Monthly</button><button data-act="period" data-y="1" aria-pressed="${yearly}">Yearly, save 15%</button></div>
+ <div class="plans">${plans.map(([n,d,p,u,seats,F,hi])=>`<div class="plan ${hi?'hi':''}">${hi?'<span class="flag">Most hospitals choose this</span>':'<span class="flag" style="visibility:hidden">.</span>'}<h2 style="font-size:24px;margin:6px 0 4px">${n}</h2><p class="mut sm" style="margin:0">${d}</p>
+ <div class="price num">${p?'$'+pr(p):'Let’s talk'}</div><div class="mut sm">${u}${p&&yearly?', billed yearly':''} · ${seats}</div>
+ <ul>${F.map(f=>`<li>${f}</li>`).join('')}</ul><a class="btn ${hi?'':'ghost'}" href="#${p?'signup':'contact'}">${p?'Start free trial':'Contact sales'}</a></div>`).join('')}</div>
+ <p class="xs mut" style="margin-top:14px">Sample prices for this preview. Final pricing is not set.</p></div></section>
+ <section class="s soft"><div class="wrap"><h2>Compare plans</h2><div class="scroll"><table style="min-width:560px"><thead><tr><th>Feature</th><th class="c">Clinic</th><th class="c">Hospital</th><th class="c">Network</th></tr></thead><tbody>
+ ${[['Tampering detection (injected and removed)',1,1,1],['3D heatmaps',1,1,1],['Radiologist review workflow',1,1,1],['Hospital admin role',0,1,1],['Audit log export',0,1,1],['On-premises installation',0,1,1],['Multiple hospitals',0,0,1],['Single sign-on',0,1,1]].map(([f,...v])=>`<tr><td>${f}</td>${v.map(x=>`<td class="c">${x?'<span aria-label="Included" style="color:var(--blue);font-weight:700">Yes</span>':'<span class="mut" aria-label="Not included">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></section>
+ <section class="s"><div class="wrap split"><div><h2>Questions hospitals ask</h2><p class="mut">Something else? <a href="#contact">Contact us</a>.</p></div><div>
+ ${[['Does DeepScan-Guard diagnose cancer?','No. It checks whether the image itself has been altered. Diagnosis stays with your radiologists, and every report says so.'],['Where are scans processed?','On a server inside your hospital network by default. Identifying DICOM tags are removed first, and uploaded images are deleted once the analysis finishes.'],['What counts as a scan?','One CT series of the chest. Multi-series studies count once per series analysed.'],['How accurate is it?','We will publish detection performance, with confidence intervals, from patient-level cross-validation on the public CT-GAN dataset before general release. Until then every result is designed to be reviewed by a radiologist.'],['Can we cancel?','Yes, at any time. Your reports stay available for export for 30 days after cancelling.']].map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div></section>`)}
+
+function about(){return site('about',`<section class="s"><div class="wrap split"><div><h1>We protect the image before the diagnosis.</h1></div><div><p style="font-size:18px">Medical images drive treatment decisions, and they can now be faked convincingly. DeepScan-Guard gives hospitals a fast, private check that a CT scan is what the scanner produced.</p><p class="mut">We started with the attack that worries radiologists most: AI that adds or removes lung cancer in 3D CT scans. The product grows from there, one verified threat at a time.</p></div></div></section>
+ <section class="s soft"><div class="wrap"><h2>The team</h2><p class="mut">Built at the Department of Artificial Intelligence, University of Sialkot.</p>
+ <div class="team">${[['Muneeb Nasir','Co-founder'],['Anfal Iftikhar','Co-founder'],['Fatima Nasir','Co-founder'],['Dr. Adven Masih','Supervisor and advisor']].map(([n,r])=>`<div><span class="av" style="width:48px;height:48px;font-size:16px;margin-bottom:12px">${initials(n)}</span><h3 style="margin:0">${n}</h3><p class="mut sm">${r}</p></div>`).join('')}</div></div></section>
+ <section class="s"><div class="wrap"><h2>Where we are</h2>
+ <ol class="road">${[['done','Product design','Workflows and this front end'],['now','Detection model','3D detector trained on the public CT-GAN scans'],['','Platform','Accounts, reports and on-premises install'],['','Hospital pilot','First department running real cases']].map(([c,t,d])=>`<li class="${c}"><span class="xs mut">${c==='done'?'Done':c==='now'?'In progress':'Next'}</span><h3 style="margin:4px 0">${t}</h3><p class="mut sm">${d}</p></li>`).join('')}</ol></div></section>
+ <section class="s soft"><div class="wrap split"><div><h2>Built on open research</h2></div><div><p>Our detector is developed on the public “Deepfakes: Medical Image Tamper Detection” dataset: 100 lung CT scans in which cancer was injected or removed with CT-GAN, each with the tampered location marked.</p>
+ <p><a href="https://archive.ics.uci.edu/dataset/520/deepfakes+medical+image+tamper+detection">View the dataset on the UCI Machine Learning Repository</a></p></div></div></section>`)}
+
+function contact(){return site('contact',`<section class="s"><div class="wrap split"><div><h1>Talk to us</h1><p class="mut" style="font-size:18px">Planning a pilot, asking about security, or want to see it on your own scans? Tell us a little and we will reply within two working days.</p>
+ <dl class="kv" style="margin-top:28px"><dt>Email</dt><dd>hello@deepscan-guard.example</dd><dt>Address</dt><dd>Department of Artificial Intelligence, University of Sialkot, Pakistan</dd></dl></div>
+ <div class="panel" id="cbox"><form id="contactF" novalidate>
+ <div class="field"><label for="cn">Your name</label><input id="cn" autocomplete="name" required></div>
+ <div class="field"><label for="ce">Work email</label><input id="ce" type="email" autocomplete="email" required></div>
+ <div class="field"><label for="co">Hospital or organisation</label><input id="co" autocomplete="organization"></div>
+ <div class="field"><label for="ct">What is it about?</label><select id="ct"><option>Running a pilot</option><option>Pricing and plans</option><option>Security and privacy</option><option>Support</option><option>Research collaboration</option></select></div>
+ <div class="field"><label for="cm">Message</label><textarea id="cm" required></textarea><p class="hint">Please don't include patient information.</p></div>
+ <button class="btn" type="submit">Send message</button></form></div></div></section>`)}
+
+function nf(msg){return site('',`<section class="nf"><div class="wrap"><div class="film"><canvas id="nfc" width="400" height="400" role="img" aria-label="Empty CT slice"></canvas></div><div><h1>No image at this address</h1><p class="mut" style="font-size:18px">${esc(msg||'The page you followed does not exist or has moved.')}</p><div class="cta"><a class="btn" href="#home">Go to the home page</a><a class="btn ghost" href="#dashboard">Open your workspace</a></div></div></div></section>`)}
+
+/* ---------- auth ---------- */
+const authSide=()=>`<div class="authside"><div class="film" data-film="2415"><canvas width="560" height="560" role="img" aria-label="CT slice with heatmap"></canvas></div><div><h2 style="font-size:28px">Every finding comes with the slice that proves it.</h2><p>Report 2415: tissue in the left lung was smoothed over, consistent with a nodule being removed.</p></div></div>`;
+const authMount=()=>{const s=byId('2415');ct($('.authside canvas'),{seed:seedOf(s.id),z:s.f[0].z,f:s.f,heat:true,cs:s.cs,slices:s.slices})};
+function signin(){on(authMount);return `<main id="main" class="auth"><div class="authform"><a class="logo" href="#home">${LOGO}<span>DeepScan-Guard</span></a>
+ <form id="signinF" novalidate><h1 style="font-size:36px">Sign in</h1><p class="mut">Welcome back. Use your hospital email.</p>
+ <div class="field"><label for="se">Email</label><input id="se" type="email" autocomplete="username" required></div>
+ <div class="field"><label for="sp">Password</label><input id="sp" type="password" autocomplete="current-password" required><p class="hint"><a href="#reset">Forgot your password?</a></p></div>
+ <label class="check"><input type="checkbox" id="sr" checked> Keep me signed in on this computer</label>
+ <button class="btn" type="submit" style="width:100%;margin-top:20px">Sign in</button>
+ <div class="or">or</div><button class="btn ghost" type="button" data-act="sso" style="width:100%">Sign in with hospital single sign-on</button>
+ <p class="sm mut" style="margin-top:24px">New to DeepScan-Guard? <a href="#signup">Start a free trial</a></p>
+ <p class="xs mut">Preview: any email and an 8-character password will sign you in.</p></form></div>${authSide()}</main>`}
+function signup(){on(authMount);return `<main id="main" class="auth"><div class="authform"><a class="logo" href="#home">${LOGO}<span>DeepScan-Guard</span></a>
+ <form id="signupF" novalidate><h1 style="font-size:36px">Start your free trial</h1><p class="mut">14 days and 25 scans, no card needed.</p>
+ <div class="field"><label for="un">Full name</label><input id="un" autocomplete="name" required></div>
+ <div class="field"><label for="uh">Hospital or practice</label><input id="uh" autocomplete="organization" required></div>
+ <div class="field"><label for="ur">Your role</label><select id="ur"><option>Doctor</option><option>Hospital admin</option></select><p class="hint">Hospital admins can invite doctors and manage billing.</p></div>
+ <div class="field"><label for="ue">Work email</label><input id="ue" type="email" autocomplete="email" required></div>
+ <div class="field"><label for="up">Password</label><input id="up" type="password" autocomplete="new-password" required aria-describedby="uph"><div class="meter"><i id="upm"></i></div><p class="hint" id="uph">At least 8 characters. Mix letters, numbers and symbols.</p></div>
+ <label class="check"><input type="checkbox" id="ut"> I agree to the terms of service and the data processing agreement.</label>
+ <button class="btn" type="submit" style="width:100%;margin-top:20px">Create account</button>
+ <p class="sm mut" style="margin-top:24px">Already have an account? <a href="#signin">Sign in</a></p></form></div>${authSide()}</main>`}
+function reset(){on(authMount);return `<main id="main" class="auth"><div class="authform"><a class="logo" href="#home">${LOGO}<span>DeepScan-Guard</span></a>
+ <form id="resetF" novalidate><h1 style="font-size:36px">Reset your password</h1><p class="mut">Enter the email you sign in with and we'll send a reset link.</p>
+ <div class="field"><label for="re">Email</label><input id="re" type="email" autocomplete="email" required></div>
+ <button class="btn" type="submit" style="width:100%">Send reset link</button><p class="sm mut" style="margin-top:24px"><a href="#signin">Back to sign in</a></p></form></div>${authSide()}</main>`}
+
+/* ---------- app pages ---------- */
+function dashboard(){const all=scans(),u=user(),dec=all.filter(s=>s.at.startsWith('2026-12')),pend=all.filter(s=>s.review==='pending'),t=dec.filter(s=>s.v==='tampered');
+ const W=[['19 Oct',31,1],['26 Oct',38,0],['2 Nov',35,2],['9 Nov',44,1],['16 Nov',41,0],['23 Nov',47,3],['30 Nov',52,2],['7 Dec',49,4]];const mx=60;
+ on(thumbs);
+ return app('dashboard',`<div class="ph"><div><h1>${(h=>h<12?'Good morning':h<18?'Good afternoon':'Good evening')(new Date().getHours())}, ${esc(u.name)}</h1><p>${pend.length?`${pend.length} result${pend.length>1?'s are':' is'} waiting for a radiologist's review.`:'Nothing is waiting for review.'}</p></div><a class="btn" href="#scan">${I('up','style="width:18px;height:18px"')}Upload a scan</a></div>
+ <div class="kpis"><div class="kpi"><span class="sm mut">Scans in December</span><div class="v num">${dec.length}</div><span class="d">Across your hospital</span></div>
+ <div class="kpi hot"><span class="sm mut">Flagged as tampered</span><div class="v num">${t.length}</div><span class="d">${dec.length?pct(t.length/dec.length):'0%'} of December scans</span></div>
+ <div class="kpi"><span class="sm mut">Awaiting review</span><div class="v num">${pend.length}</div><span class="d">Oldest from today</span></div>
+ <div class="kpi"><span class="sm mut">Seats in use</span><div class="v num">${members().length} / ${SEATS}</div><span class="d">Hospital plan</span></div></div>
+ <div class="grid2"><div class="panel"><h2>Needs your review</h2>${pend.length?`<ul class="rows">${pend.map(rowItem).join('')}</ul>`:`<div class="empty"><h3>You're all caught up</h3><p>New results that need a radiologist will appear here.</p></div>`}
+ <h2 style="margin-top:28px">Recent scans</h2><ul class="rows">${all.filter(s=>s.review!=='pending').slice(0,4).map(rowItem).join('')}</ul><a class="btn ghost sm" href="#history" style="margin-top:12px">See all scans</a></div>
+ <div style="display:grid;gap:20px"><div class="panel"><h2>Tampering found each week</h2><p class="sm mut" style="margin:0 0 28px">Sample figures for the last eight weeks.</p>
+ <div class="chart" role="img" aria-label="Weekly scans and tampered scans for the last eight weeks: ${W.map(w=>`${w[0]}: ${w[1]} scans, ${w[2]} tampered`).join('; ')}">${W.map(([d,n,tt])=>`<div class="col"><span>${n}</span><i style="height:${(n-tt)/mx*100}%"></i>${tt?`<i class="t" style="height:${Math.max(tt/mx*100,3)}%"></i>`:''}</div>`).join('')}</div>
+ <div class="axis">${W.map(w=>`<span>${w[0].split(' ')[0]}</span>`).join('')}</div><div class="key"><span><i style="background:var(--blue)"></i>Scans</span><span><i style="background:var(--heat)"></i>Tampered</span></div></div>
+ <div class="panel"><h2>Data on this server</h2><p class="sm mut">Original images are deleted as soon as a scan is analysed. De-identified reports are kept for ${esc(store.prefs.ret||'90')} days.</p><a class="btn ghost sm" href="#account">Change retention</a></div></div></div>`)}
+const rowItem=s=>`<li><a href="#report-${esc(s.id)}"><canvas class="thumb" data-id="${esc(s.id)}" width="96" height="96" aria-hidden="true"></canvas><span class="grow"><b>Report ${esc(s.id)}</b> <span class="mut sm">· ${esc(s.cs)}</span><br><span class="xs mut">${fmt(s.at)} · ${esc(s.by)}</span></span><span style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${VCHIP(s)}${s.v!=='failed'?RCHIP(s):''}</span></a></li>`;
+
+let hq='',hf='all';
+function history(){on(()=>{fillHist();thumbs()});return app('history',`<div class="ph"><div><h1>Scan history</h1><p>Every scan analysed for your hospital. Reports are de-identified.</p></div><a class="btn" href="#scan">Upload a scan</a></div>
+ <div class="toolbar"><label for="hq" class="sr" style="position:absolute;left:-9999px">Search scans</label><input id="hq" type="search" placeholder="Search by report, case or series" value="${esc(hq)}">
+ <div class="fchips" role="group" aria-label="Filter">${[['all','All'],['tampered','Tampered'],['authentic','No tampering'],['pending','Awaiting review'],['failed','Could not analyse']].map(([k,t])=>`<button data-act="hf" data-k="${k}" aria-pressed="${hf===k}">${t}</button>`).join('')}</div></div>
+ <div class="panel" style="padding:8px 16px" id="hbox"></div>`)}
+function fillHist(){const q=hq.trim().toLowerCase();const L=scans().filter(s=>(hf==='all'||(hf==='pending'?s.review==='pending':s.v===hf))&&(!q||[s.id,s.cs,s.series,s.by].join(' ').toLowerCase().includes(q)));
+ $('#hbox').innerHTML=L.length?`<table class="stack"><thead><tr><th>Report</th><th>Uploaded</th><th>Result</th><th>Score</th><th>Review</th></tr></thead><tbody>${L.map(s=>`<tr class="link" data-href="#report-${esc(s.id)}"><td><div style="display:flex;gap:12px;align-items:center"><canvas class="thumb" data-id="${esc(s.id)}" width="96" height="96" aria-hidden="true" style="width:40px;height:40px"></canvas><div><a class="rid" href="#report-${esc(s.id)}">${esc(s.id)}</a><br><span class="xs mut">${esc(s.cs)} · ${esc(s.series)}</span></div></div></td><td>${fmt(s.at)}<br><span class="xs mut">${esc(s.by)}</span></td><td>${VCHIP(s)}</td><td class="num">${s.score==null?'—':pct(s.score)}</td><td>${s.v==='failed'?'—':RCHIP(s)}</td></tr>`).join('')}</tbody></table>`
+ :`<div class="empty"><h3>No scans match</h3><p>${q?`Nothing matches “${esc(hq)}”`:'No scans in this filter'}. Try another search or clear the filters.</p><button class="btn ghost sm" data-act="hclear">Clear filters</button></div>`;
+ thumbs()}
+
+/* scan flow */
+let sf={step:1,files:[],sample:null,err:'',ref:'',pr:'Routine',rev:'Dr. Hira Saleem'};
+const SAMPLES=[['2417','Injected nodule','EXP1 · scan 1003'],['2416','No tampering','EXP2 · scan 1012'],['2415','Removed nodule','EXP1 · scan 1047']];
+const OK_EXT=/\.(dcm|zip|mhd|raw|nii|gz)$/i;
+function scan(){const st=['Upload','Remove identity','Analyse'];
+ const hd=`<div class="ph"><div><h1>New scan</h1><p>Check a chest CT series for injected or removed nodules.</p></div></div><ol class="stepper">${st.map((t,i)=>`<li ${sf.step===i+1?'aria-current="step"':''} class="${sf.step>i+1?'done':''}"><b>${i+1}</b>${t}</li>`).join('')}</ol>`;
+ if(sf.step===1){on(()=>{thumbsS();const d=$('.drop'),inp=$('#fi');
+   ['dragenter','dragover'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add('over')}));['dragleave','drop'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove('over')}));
+   d.addEventListener('drop',e=>takeFiles(e.dataTransfer.files));inp.addEventListener('change',()=>takeFiles(inp.files))});
+  return app('scan',hd+`<div class="grid2"><div class="panel">
+  <label class="drop" for="fi">${I('up')}<b style="font-size:17px">Drop a CT series here or choose files</b><span class="sm mut">DICOM (.dcm or a .zip of them), MetaImage (.mhd + .raw) or NIfTI. Chest CT, 2.5 mm slices or thinner.</span><input id="fi" type="file" multiple accept=".dcm,.zip,.mhd,.raw,.nii,.gz"></label>
+  ${sf.err?`<div class="alert e" role="alert"><b>We can't use that file</b>${esc(sf.err)}</div>`:''}
+  ${sf.files.length?`<ul class="files">${sf.files.map(f=>`<li><span>${esc(f.name)}</span><span class="mut num">${(f.size/1048576).toFixed(1)} MB</span></li>`).join('')}</ul>`:''}
+  <h3 style="margin-top:28px;font-size:16px">Or try a sample from the public CT-GAN dataset</h3>
+  <div class="samples">${SAMPLES.map(([id,t,s])=>`<button data-act="sample" data-id="${id}" aria-pressed="${sf.sample===id}"><canvas class="thumb" data-sid="${id}" width="96" height="96" aria-hidden="true"></canvas><span><b>${t}</b><br><span class="xs mut">${s}</span></span></button>`).join('')}</div></div>
+  <div class="panel"><h2>Case details</h2><div class="field"><label for="sref">Your case reference (optional)</label><input id="sref" value="${esc(sf.ref)}" maxlength="40"><p class="hint">Use an internal reference, never a patient name or ID.</p></div>
+  <div class="field"><label for="spr">Priority</label><select id="spr">${['Routine','Urgent'].map(p=>`<option ${sf.pr===p?'selected':''}>${p}</option>`).join('')}</select></div>
+  <div class="field"><label for="srev">Reviewing radiologist</label><select id="srev">${members().filter(m=>m.r==='Doctor'||m.n.startsWith('Dr.')).map(m=>`<option ${sf.rev===m.n?'selected':''}>${esc(m.n)}</option>`).join('')}</select></div>
+  <button class="btn" style="width:100%" data-act="s2" ${sf.files.length||sf.sample?'':'disabled'}>Continue</button><p class="hint">Processing happens on your hospital's server.</p></div></div>`)}
+ if(sf.step===2){const cs='Case '+(sf.sample?byId(sf.sample).cs.slice(5):hashCase());
+  return app('scan',hd+`<div class="grid2"><div class="panel"><h2>Identifying details removed</h2><p class="mut">We checked the DICOM headers of ${sf.sample?'the sample series':esc(sf.files.length+' file'+(sf.files.length>1?'s':''))} and removed or replaced everything that could identify the patient. The images themselves are unchanged.</p>
+  <table class="stack"><thead><tr><th>DICOM tag</th><th>Action</th><th>Stored value</th></tr></thead><tbody>${[["Patient's name",'Removed','—'],['Patient ID','Replaced',cs],["Patient's birth date",'Removed','—'],['Institution name','Removed','—'],['Referring physician','Removed','—'],['Accession number','Replaced','Hashed'],['Study date','Shifted','Kept relative'],['Pixel data','Kept','Used for analysis']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="mut">${esc(r[2])}</td></tr>`).join('')}</tbody></table>
+  <div class="alert i"><b>The original upload is deleted after analysis.</b>Only the de-identified report is kept, for ${esc(store.prefs.ret||'90')} days.</div></div>
+  <div class="panel"><h2>Ready to analyse</h2><dl class="kv"><dt>Case</dt><dd>${esc(cs)}</dd><dt>Reference</dt><dd>${esc(sf.ref||'None')}</dd><dt>Priority</dt><dd>${esc(sf.pr)}</dd><dt>Reviewer</dt><dd>${esc(sf.rev)}</dd></dl>
+  <div class="cta" style="margin-top:22px"><button class="btn" data-act="s3">Start analysis</button><button class="btn ghost" data-act="s1">Back</button></div></div></div>`)}
+ on(runScan);
+ return app('scan',hd+`<div class="panel" style="max-width:720px"><h2 id="rh">Analysing scan</h2><p class="mut" id="rp">This usually takes under two minutes on a hospital GPU server. Keep this page open; the report opens when it's done.</p>
+  <div class="prog" role="progressbar" aria-label="Analysis progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+  <ul class="stages">${['Reading the series and checking slice spacing','Segmenting both lungs','Checking 3D blocks across the lungs','Scoring suspicious regions','Building heatmaps and the report'].map(t=>`<li><span class="dot"></span>${t}</li>`).join('')}</ul></div>`)}
+const hashCase=()=>{let h=0;for(const f of sf.files)for(const ch of f.name)h=(h*31+ch.charCodeAt(0))>>>0;return (h%65536).toString(16).toUpperCase().padStart(4,'0')};
+function thumbsS(){$$('canvas[data-sid]').forEach(cv=>{const s=byId(cv.dataset.sid);ct(cv,{seed:seedOf(s.id),z:s.f[0]?.z??.5,f:s.f,heat:false,label:false})})}
+function takeFiles(fl){const F=[...fl];if(!F.length)return;const bad=F.find(f=>!OK_EXT.test(f.name));
+ if(bad){sf.err=`“${bad.name}” isn't a CT series. Upload DICOM files (.dcm or a .zip of them), a MetaImage pair (.mhd + .raw) or NIfTI (.nii).`;sf.files=[]}
+ else{sf.err='';sf.files=F.map(f=>({name:f.name,size:f.size}));sf.sample=null}
+ keepForm();go()}
+const keepForm=()=>{const r=$('#sref');if(r){sf.ref=r.value;sf.pr=$('#spr').value;sf.rev=$('#srev').value}};
+let runTimer;
+function runScan(){const li=$$('.stages li'),bar=$('.prog i'),pb=$('.prog');let i=0;const dt=RM?500:1100;
+ const tick=()=>{if(!document.body.contains(bar))return;li.forEach((l,j)=>l.className=j<i?'ok':j===i?'run':'');const p=Math.round(i/li.length*100);bar.style.width=p+'%';pb.setAttribute('aria-valuenow',p);
+  if(i<li.length){i++;runTimer=setTimeout(tick,dt)}else finish()};tick()}
+function finish(){const base=sf.sample?byId(sf.sample):null;const id=String(2418+store.added.length);
+ let rec;if(base)rec=Object.assign({},base,{id,at:now(),by:user().name,review:'pending',pr:sf.pr,ref:sf.ref,rev:sf.rev});
+ else{const h=parseInt(hashCase(),16),R=rng(h);const tam=R()<.5;rec={id,cs:'Case '+hashCase(),series:sf.files[0].name,at:now(),by:user().name,v:tam?'tampered':'authentic',score:tam?.6+R()*.35:R()*.2,slices:140+Math.round(R()*100),f:tam?[{x:R()<.5?.32:.67,y:.42+R()*.14,z:.3+R()*.4,k:R()<.5?'injected':'removed',c:.6+R()*.35,mm:7+Math.round(R()*8)}]:[],review:'pending',pr:sf.pr,ref:sf.ref,rev:sf.rev,up:1};rec.f.forEach(f=>f.c=rec.score)}
+ store.added.unshift(rec);store.audit.unshift([now(),user().name,`Uploaded scan ${id} (12 identifying tags removed)`],[now(),'System',`Deleted original images for scan ${id} after processing`]);save();
+ sf={step:1,files:[],sample:null,err:'',ref:'',pr:'Routine',rev:'Dr. Hira Saleem'};location.hash='report-'+id}
+
+/* report */
+function report(id){const s=byId(id);if(!s)return nf(`There is no report with the ID ${id}. Check the number or find it in your scan history.`);
+ if(s.v==='failed')return app('history',`<p class="sm"><a href="#history">Scan history</a> / Report ${esc(s.id)}</p><div class="ph"><div><h1>Report ${esc(s.id)}</h1><p>${esc(s.cs)} · uploaded ${fmt(s.at)} by ${esc(s.by)}</p></div></div>
+  <div class="verdict f"><div><h2>We couldn't analyse this scan</h2><p style="margin:6px 0 0">${esc(s.err)}</p></div></div>
+  <div class="grid2 eq"><div class="panel"><h2>What to do next</h2><ol style="padding-left:20px;margin:0"><li>In your PACS, open the same study and pick the thin-slice chest reconstruction (often labelled 1 mm or 1.25 mm, lung kernel).</li><li>Export it as DICOM and upload it again.</li><li>If no thin-slice series exists, ask the CT technologist to reconstruct one from the raw data.</li></ol><div class="cta"><a class="btn" href="#scan">Upload another series</a><a class="btn ghost" href="#contact">Contact support</a></div></div>
+  <div class="panel"><h2>Scan details</h2><dl class="kv"><dt>Series</dt><dd>${esc(s.series)}</dd><dt>Slices</dt><dd>${s.slices}</dd><dt>Slice spacing</dt><dd>5 mm</dd><dt>Original images</dt><dd>Deleted</dd></dl></div></div>`);
+ const t=s.v==='tampered',f0=s.f[0],r=store.reviews[s.id]||{};const sl=f=>Math.max(1,Math.round(f.z*s.slices));
+ const summ=t?s.f.map(f=>f.k==='injected'?`A lung nodule of about ${f.mm} mm appears to have been artificially added near slice ${sl(f)} in the ${side(f)}. Its texture and noise do not match the surrounding tissue. Treat any nodule at this location as unreliable until the scan has been compared with the original in your archive.`:`Tissue near slice ${sl(f)} in the ${side(f)} appears to have been artificially smoothed, which is consistent with a nodule of about ${f.mm} mm having been removed. A real finding may be hidden here. Compare with the original in your archive before reporting.`).join(' ')
+  :`We found no signs of injected or removed nodules. Texture and noise are consistent across all ${s.slices} slices. This does not rule out other kinds of editing, and it is not a diagnosis.`;
+ store._summ=`DeepScan-Guard report ${s.id} (${s.cs})\nResult: ${t?'Tampering detected':'No tampering found'} (${pct(s.score)} tampering score)\n${summ}\nThis report checks image integrity only and is not a diagnosis.`;
+ on(()=>viewer($('[data-film]'),s,{heat:t}));
+ const trail=[[s.at,s.by,'Uploaded the scan'],[s.at,'System','Removed 12 identifying DICOM tags'],[s.at,'System',`Analysed ${s.slices} slices`],[s.at,'System','Deleted the original images'],...(r.at?[[r.at,r.by,`${RV[r.st][0]}${r.note?': “'+r.note+'”':''}`]]:s.review!=='pending'?[[s.at,'Dr. Hira Saleem',RV[s.review][0]+' with the result']]:[])];
+ return app('history',`<p class="sm"><a href="#history">Scan history</a> / Report ${esc(s.id)}</p>
+ <div class="ph"><div><h1>Report ${esc(s.id)}</h1><p>${esc(s.cs)} · ${esc(s.series)} · uploaded ${fmt(s.at)} by ${esc(s.by)}</p></div><div class="cta" style="margin:0"><button class="btn ghost sm" data-act="copy">Copy summary</button><button class="btn ghost sm" data-act="pdf">Download PDF</button></div></div>
+ <div class="verdict ${t?'t':'a'}"><div><h2>${t?(s.f.length>1?`Tampering found in ${s.f.length} places`:f0.k==='injected'?'Injected nodule detected':'Removed nodule detected'):'No tampering found'}</h2><p style="margin:6px 0 0">${t?'Do not report from this scan until it has been checked against the original.':'This scan looks consistent with what the scanner produced.'}</p></div>
+ <div class="gauge"><span class="sm mut">Tampering score</span><div class="v num">${pct(s.score)}</div><div class="meterbar" aria-hidden="true"><i style="left:${s.score*100}%"></i></div><span class="xs mut">Above 50% is flagged</span></div></div>
+ <div class="grid2"><div>${filmHTML(s,{win:1,jumps:1,heatBtn:1})}
+  <div class="panel" style="margin-top:20px"><h2>Summary in plain language</h2><p>${esc(summ)}</p>
+  ${t?`<h3 style="font-size:16px;margin-top:20px">Findings</h3><table class="stack"><thead><tr><th>#</th><th>Type</th><th>Location</th><th>Size</th><th>Confidence</th></tr></thead><tbody>${s.f.map((f,i)=>`<tr><td>${i+1}</td><td>${f.k==='injected'?'Injected nodule':'Removed nodule'}</td><td>${side(f)[0].toUpperCase()+side(f).slice(1)}, slice ${sl(f)}<br><span class="xs mut">x ${Math.round(f.x*512)}, y ${Math.round(f.y*512)}</span></td><td>~${f.mm} mm</td><td class="num">${pct(f.c)}</td></tr>`).join('')}</tbody></table>`:''}
+  <p class="disc">DeepScan-Guard checks whether a scan has been altered. It is not a diagnostic device and does not say whether a patient has cancer. A qualified radiologist must review every result.</p></div></div>
+ <div style="display:grid;gap:20px"><div class="panel" id="rvp"><h2>Radiologist review</h2>${r.st||s.review!=='pending'?`<p>${RCHIP(s)}</p><p class="sm mut">${r.at?`${esc(r.by)} · ${fmt(r.at)}`:'Recorded earlier'}${r.note?`<br>“${esc(r.note)}”`:''}</p><button class="btn ghost sm" data-act="rvedit">Change review</button>`:rvForm(s)}</div>
+ <div class="panel"><h2>Scan details</h2><dl class="kv"><dt>Series</dt><dd>${esc(s.series)}</dd><dt>Slices</dt><dd>${s.slices}</dd><dt>Priority</dt><dd>${esc(s.pr||'Routine')}</dd>${s.ref?`<dt>Your reference</dt><dd>${esc(s.ref)}</dd>`:''}<dt>Detector</dt><dd>3D CNN, preview build</dd><dt>Original images</dt><dd>Deleted after analysis</dd></dl></div>
+ <div class="panel"><h2>Activity</h2><ul class="trail">${trail.map(([a,b,c])=>`<li><time>${fmt(a)}</time><span><b>${esc(b)}</b><br><span class="mut">${esc(c)}</span></span></li>`).join('')}</ul></div></div></div>`)}
+let rvPick='';
+const rvForm=s=>`<p class="sm mut">Do you agree with this result after looking at the scan?</p><div class="rv" role="group" aria-label="Your decision">${[['agreed','Agree'],['disagreed','Disagree'],['escalated','Escalate']].map(([k,t])=>`<button data-act="rvpick" data-k="${k}" aria-pressed="${rvPick===k}">${t}</button>`).join('')}</div>
+ <div class="field"><label for="rvn">Note (optional)</label><textarea id="rvn" style="min-height:80px" maxlength="400" placeholder="For example: compared with PACS original, nodule absent"></textarea></div><p class="err" id="rverr" hidden>Choose Agree, Disagree or Escalate first.</p><button class="btn" data-act="rvsave" data-id="${esc(s.id)}" style="width:100%">Save review</button>`;
+
+function team(){const M=members(),used=M.length;const A=[...store.audit,...AUDIT];
+ return app('team',`<div class="ph"><div><h1>Team</h1><p>Invite doctors, manage roles and see who did what.</p></div><button class="btn" data-act="invite" ${used>=SEATS?'disabled':''}>Invite a doctor</button></div>
+ <div class="grid2"><div class="panel"><h2>Members</h2><table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Last active</th><th></th></tr></thead><tbody>${M.map((m,i)=>`<tr><td><div style="display:flex;gap:10px;align-items:center"><span class="av" style="width:32px;height:32px;font-size:12px">${esc(initials(m.n))}</span><div><b>${esc(m.n)}</b><br><span class="xs mut">${esc(m.e)}</span></div></div></td><td>${esc(m.r)}</td><td>${m.p?'<span class="chip w">Invite sent</span>':esc(m.a)}</td><td>${i===0?'<span class="xs mut">You</span>':`<button class="btn ghost sm" data-act="role" data-i="${i}">${m.r==='Doctor'?'Make admin':'Make doctor'}</button>`}</td></tr>`).join('')}</tbody></table></div>
+ <div style="display:grid;gap:20px"><div class="panel"><h2>Seats</h2><div class="seats" role="img" aria-label="${used} of ${SEATS} seats used"><i style="width:${used/SEATS*100}%"></i></div><p class="sm"><b>${used} of ${SEATS}</b> seats used on the Hospital plan.</p><a class="btn ghost sm" href="#billing">Add seats</a></div>
+ <div class="panel"><h2>What each role can do</h2><table><thead><tr><th>Action</th><th class="c">Doctor</th><th class="c">Admin</th></tr></thead><tbody>${[['Upload and review scans',1,1],['See all hospital reports',0,1],['Invite and remove people',0,1],['Billing and retention',0,1],['Read the audit log',0,1]].map(([a,d,h])=>`<tr><td>${a}</td><td class="c">${d?'Yes':'—'}</td><td class="c">${h?'Yes':'—'}</td></tr>`).join('')}</tbody></table></div></div></div>
+ <div class="panel" style="margin-top:20px"><h2>Audit log</h2><ul class="trail">${A.slice(0,12).map(([a,b,c])=>`<li><time>${fmt(a)}</time><span><b>${esc(b)}</b> <span class="mut">${esc(c)}</span></span></li>`).join('')}</ul></div>`)}
+
+function billing(){const used=members().length;
+ return app('billing',`<div class="ph"><div><h1>Billing</h1><p>Your plan, seats and invoices.</p></div><a class="btn ghost" href="#pricing">Compare plans</a></div>
+ <div class="grid2 eq"><div class="panel"><span class="chip a">Active</span><h2 style="margin-top:12px;font-size:26px">Hospital plan</h2><p class="mut">${SEATS} seats at $79 per seat a month. Renews on 1 Jan 2027.</p>
+ <dl class="kv"><dt>Next invoice</dt><dd class="num">$${(SEATS*79).toLocaleString()}.00</dd><dt>Seats used</dt><dd>${used} of ${SEATS}</dd><dt>Scans this period</dt><dd class="num">${scans().filter(s=>s.at.startsWith('2026-12')).length+178}</dd></dl>
+ <div class="cta"><button class="btn" data-act="seats">Change seats</button><button class="btn ghost" data-act="cancel">Cancel plan</button></div></div>
+ <div class="panel"><h2>Payment method</h2><p>Visa ending 4242, expires 08/28</p><p class="sm mut">Invoices go to accounts@northfield.example</p><button class="btn ghost sm" data-act="soon">Update payment method</button></div></div>
+ <div class="panel" style="margin-top:20px"><h2>Invoices</h2><table class="stack"><thead><tr><th>Invoice</th><th>Date</th><th>Seats</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>${[['INV-0312','1 Dec 2026',10,790],['INV-0287','1 Nov 2026',8,632],['INV-0251','1 Oct 2026',8,632],['INV-0219','1 Sep 2026',6,474]].map(([n,d,s,a])=>`<tr><td><b>${n}</b></td><td>${d}</td><td>${s}</td><td class="num">$${a}.00</td><td><span class="chip a">Paid</span></td><td><button class="btn ghost sm" data-act="soon">View</button></td></tr>`).join('')}</tbody></table>
+ <p class="xs mut" style="margin-top:12px">Subscriptions are simulated in this preview; no payment is taken.</p></div>`)}
+
+function account(){const u=user(),p=store.prefs;
+ return app('account',`<div class="ph"><div><h1>Account</h1><p>Your profile, notifications, security and data settings.</p></div></div>
+ <div class="grid2 eq"><div class="panel"><h2>Profile</h2><form id="profF" novalidate>
+ <div class="field"><label for="pn">Full name</label><input id="pn" value="${esc(u.name)}" autocomplete="name" required></div>
+ <div class="field"><label for="pe">Work email</label><input id="pe" type="email" value="${esc(u.email)}" autocomplete="email" required></div>
+ <div class="field"><label for="pt">Job title</label><input id="pt" value="${esc(u.title)}"></div>
+ <div class="field"><label for="ph">Hospital</label><input id="ph" value="${esc(u.hospital)}" disabled><p class="hint">Only a platform admin can move you to another hospital.</p></div>
+ <button class="btn" type="submit">Save profile</button></form></div>
+ <div style="display:grid;gap:20px"><div class="panel"><h2>Notifications</h2>${[['n1','Email me when a scan I uploaded is flagged',1],['n2','Email me when a result is escalated to me',1],['n3','Weekly summary of my hospital\'s scans',0]].map(([k,t,d])=>`<div class="toggle"><label for="${k}" style="margin:0;font-weight:400">${t}</label><input type="checkbox" class="sw" id="${k}" data-pref="${k}" ${(p[k]??d)?'checked':''}></div>`).join('')}</div>
+ <div class="panel"><h2>Security</h2><div class="toggle"><label for="mfa" style="margin:0;font-weight:400">Two-step sign-in with an authenticator app</label><input type="checkbox" class="sw" id="mfa" data-pref="mfa" ${p.mfa?'checked':''}></div><div class="toggle"><span>Password<br><span class="xs mut">Last changed 3 months ago</span></span><button class="btn ghost sm" data-act="pw">Change password</button></div></div></div></div>
+ <div class="grid2 eq" style="margin-top:20px"><div class="panel"><h2>Data and privacy</h2>
+ <div class="field"><label for="ret">Keep de-identified reports for</label><select id="ret" data-pref="ret">${['30','90','365'].map(d=>`<option value="${d}" ${(p.ret||'90')===d?'selected':''}>${d} days</option>`).join('')}</select><p class="hint">Applies to your whole hospital. Older reports are deleted automatically.</p></div>
+ <div class="toggle"><label for="del" style="margin:0;font-weight:400">Delete original images after analysis<br><span class="xs mut">Always on to protect patients</span></label><input type="checkbox" class="sw" id="del" checked disabled></div></div>
+ <div class="panel" style="border-color:color-mix(in srgb,var(--heat) 40%,var(--line))"><h2>Delete account</h2><p class="mut">This removes your login and your notes on reviews. Reports you uploaded stay with your hospital until their retention period ends.</p><button class="btn danger" data-act="delacct">Delete my account</button></div></div>`)}
+
+/* ---------- router ---------- */
+const R={home,pricing,about,contact,signin,signup,reset,dashboard,scan,history,team,billing,account};
+const T={home:'DeepScan-Guard — CT tamper detection',pricing:'Pricing',about:'About',contact:'Contact',signin:'Sign in',signup:'Start free trial',reset:'Reset password',dashboard:'Dashboard',scan:'New scan',history:'Scan history',team:'Team',billing:'Billing',account:'Account'};
+let first=true,cur='';
+function go(){clearTimeout(runTimer);const h=decodeURIComponent(location.hash.slice(1))||'home';let html,m;
+ if(R[h])html=R[h]();else if(m=h.match(/^report-(\d{1,6})$/))html=report(m[1]);else html=nf();
+ const same=cur===h;cur=h;
+ $('#root').innerHTML=html;document.title=(R[h]?T[h]:m?`Report ${m[1]}`:'Page not found')+(h==='home'?'':' · DeepScan-Guard');
+ const M=mounts;mounts=[];M.forEach(f=>{try{f()}catch(e){console.error(e)}});
+ if(!R[h]&&!m||(m&&!byId(m[1]))){const c=$('#nfc');c&&ct(c,{seed:3,z:.5,f:[],cs:'',slices:0,label:false})}
+ if(!same){window.scrollTo(0,0);if(!first){const h1=$('h1');if(h1){h1.tabIndex=-1;h1.focus({preventScroll:true})}}}
+ first=false}
+addEventListener('hashchange',()=>{rvPick='';go()});
+
+/* ---------- interactions ---------- */
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
+const dlg=$('#dlg');
+function modal(html,onOk){dlg.innerHTML=html;dlg.showModal();const f=$('form',dlg);f.onsubmit=e=>{e.preventDefault();if(onOk(f)!==false)dlg.close()};$('[data-x]',dlg).onclick=()=>dlg.close();$('input,select,button',dlg)?.focus()}
+const setErr=(inp,msg)=>{const id=inp.id+'-e';let p=document.getElementById(id);if(!msg){inp.removeAttribute('aria-invalid');p&&p.remove();return true}
+ inp.setAttribute('aria-invalid','true');if(!p){p=document.createElement('p');p.className='err';p.id=id;inp.closest('.field')?inp.closest('.field').append(p):inp.after(p)}p.textContent=msg;inp.setAttribute('aria-describedby',id);return false};
+const isEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+const need=(inp,msg)=>setErr(inp,inp.value.trim()?'':msg);
+
+document.addEventListener('click',e=>{const tr=e.target.closest('tr[data-href]');if(tr&&!e.target.closest('a,button')){location.hash=tr.dataset.href.slice(1);return}
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='skip'){const m=$('#main');m.tabIndex=-1;m.focus()}
+ if(a==='menu'){const n=$('#nav');const o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)}
+ if(a==='signout'){e.preventDefault();store.signedIn=false;save();location.hash='signin';toast('You have signed out.')}
+ if(a==='sso')toast('Single sign-on connects to your hospital directory once the backend is live.');
+ if(a==='period'){yearly=b.dataset.y==='1';go()}
+ if(a==='hf'){hf=b.dataset.k;$$('[data-act=hf]').forEach(x=>x.setAttribute('aria-pressed',x===b));fillHist()}
+ if(a==='hclear'){hq='';hf='all';go()}
+ if(a==='sample'){keepForm();sf.sample=b.dataset.id;sf.files=[];sf.err='';go()}
+ if(a==='s2'){keepForm();sf.step=2;go()}
+ if(a==='s1'){sf.step=1;go()}
+ if(a==='s3'){sf.step=3;go()}
+ if(a==='copy'){navigator.clipboard?.writeText(store._summ).then(()=>toast('Summary copied.'),()=>toast('Copy was blocked by the browser. Select the summary text instead.'))}
+ if(a==='pdf'||a==='soon')toast('This opens once the server side is connected. It is not part of the front-end preview.');
+ if(a==='rvpick'){rvPick=b.dataset.k;$$('[data-act=rvpick]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#rverr').hidden=true}
+ if(a==='rvsave'){if(!rvPick){$('#rverr').hidden=false;return}const id=b.dataset.id;store.reviews[id]={st:rvPick,note:$('#rvn').value.trim(),at:now(),by:user().name};store.audit.unshift([now(),user().name,`${RV[rvPick][0]} on report ${id}`]);save();rvPick='';go();toast('Review saved.')}
+ if(a==='rvedit'){const s=byId(cur.slice(7));$('#rvp').innerHTML='<h2>Radiologist review</h2>'+rvForm(s)}
+ if(a==='invite')modal(`<form novalidate><h2 style="font-size:24px">Invite a doctor</h2><p class="mut sm">They'll get an email with a link to join ${esc(user().hospital)}.</p><div class="field"><label for="ie">Work email</label><input id="ie" type="email" required></div><div class="field"><label for="ir">Role</label><select id="ir"><option>Doctor</option><option>Hospital admin</option></select></div><div class="acts"><button type="button" class="btn ghost" data-x>Cancel</button><button class="btn" type="submit">Send invite</button></div></form>`,f=>{const i=$('#ie',f);if(!setErr(i,isEmail(i.value)?'':'Enter a valid email address, like name@hospital.org'))return false;if(members().some(m=>m.e===i.value.trim()))return setErr(i,'This person is already on your team.');
+  store.members.push({n:i.value.trim().split('@')[0].replace(/[._]/g,' '),e:i.value.trim(),r:$('#ir',f).value,a:'',p:1});store.audit.unshift([now(),user().name,`Invited ${i.value.trim()} as ${$('#ir',f).value}`]);save();go();toast('Invite recorded. In this preview no email is sent.')})
+ if(a==='role'){const i=+b.dataset.i;if(i>=MEMBERS.length){const m=store.members[i-MEMBERS.length];m.r=m.r==='Doctor'?'Hospital admin':'Doctor'}else{MEMBERS[i].r=MEMBERS[i].r==='Doctor'?'Hospital admin':'Doctor'}save();go();toast('Role updated.')}
+ if(a==='seats')modal(`<form novalidate><h2 style="font-size:24px">Change seats</h2><div class="field"><label for="sn">Number of seats</label><input id="sn" type="number" min="${members().length}" max="50" value="${SEATS}"><p class="hint">You have ${members().length} people, so you need at least ${members().length} seats.</p></div><div class="acts"><button type="button" class="btn ghost" data-x>Cancel</button><button class="btn">Update seats</button></div></form>`,f=>{const n=$('#sn',f);if(!(+n.value>=members().length&&+n.value<=50))return setErr(n,`Choose between ${members().length} and 50 seats.`);toast('Seat change recorded for the preview.')})
+ if(a==='cancel')modal(`<form><h2 style="font-size:24px">Cancel the Hospital plan?</h2><p class="mut">Your team keeps access until 1 Jan 2027. Reports stay available to export for 30 days after that.</p><div class="acts"><button type="button" class="btn ghost" data-x>Keep my plan</button><button class="btn danger">Cancel plan</button></div></form>`,()=>toast('Cancellation is simulated in this preview.'))
+ if(a==='pw')modal(`<form novalidate><h2 style="font-size:24px">Change password</h2><div class="field"><label for="p1">Current password</label><input id="p1" type="password" autocomplete="current-password"></div><div class="field"><label for="p2">New password</label><input id="p2" type="password" autocomplete="new-password"><p class="hint">At least 8 characters.</p></div><div class="acts"><button type="button" class="btn ghost" data-x>Cancel</button><button class="btn">Change password</button></div></form>`,f=>{const p1=$('#p1',f),p2=$('#p2',f);const ok=need(p1,'Enter your current password.')&setErr(p2,p2.value.length>=8?'':'Use at least 8 characters.');if(!ok)return false;toast('Password changed.')})
+ if(a==='delacct')modal(`<form novalidate><h2 style="font-size:24px">Delete your account?</h2><p class="mut">You can't undo this. Type DELETE to confirm.</p><div class="field"><label for="dc">Confirmation</label><input id="dc" autocomplete="off"></div><div class="acts"><button type="button" class="btn ghost" data-x>Keep my account</button><button class="btn danger">Delete account</button></div></form>`,f=>{const d=$('#dc',f);if(d.value.trim()!=='DELETE')return setErr(d,'Type DELETE in capital letters to confirm.');store={reviews:{},added:[],members:[],audit:[],prefs:{}};save();location.hash='home';toast('Account deleted. The preview has been reset.')})
+});
+document.addEventListener('input',e=>{if(e.target.id==='hq'){hq=e.target.value;fillHist()}
+ if(e.target.id==='up'){const v=e.target.value;let sc=(v.length>=8)+(/[A-Z]/.test(v)&&/[a-z]/.test(v))+/\d/.test(v)+/[^\w]/.test(v);const m=$('#upm');m.style.width=sc*25+'%';m.style.background=['var(--heat)','var(--heat)','var(--warn)','var(--ok)','var(--ok)'][sc]}});
+document.addEventListener('change',e=>{const k=e.target.dataset.pref;if(!k)return;store.prefs[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;save();toast('Saved.')});
+document.addEventListener('submit',e=>{const f=e.target;if(f.closest('dialog'))return;e.preventDefault();
+ if(f.id==='signinF'){const em=$('#se'),pw=$('#sp');const ok=setErr(em,isEmail(em.value)?'':'Enter the email you use at work, like name@hospital.org.')&setErr(pw,pw.value.length>=8?'':'Passwords are at least 8 characters.');if(!ok)return;store.signedIn=true;save();location.hash='dashboard';toast('Signed in.')}
+ if(f.id==='signupF'){const ok=need($('#un'),'Enter your full name.')&need($('#uh'),'Enter your hospital or practice.')&setErr($('#ue'),isEmail($('#ue').value)?'':'Enter a valid work email.')&setErr($('#up'),$('#up').value.length>=8?'':'Use at least 8 characters.');
+  const t=$('#ut');let tok=true;if(!t.checked){tok=false;toast('Please accept the terms to continue.')}
+  if(!ok||!tok)return;store.user={name:$('#un').value.trim(),hospital:$('#uh').value.trim(),email:$('#ue').value.trim(),role:$('#ur').value,title:''};store.signedIn=true;save();location.hash='dashboard';toast('Your trial has started.')}
+ if(f.id==='resetF'){const r=$('#re');if(!setErr(r,isEmail(r.value)?'':'Enter a valid email address.'))return;f.innerHTML=`<h1 style="font-size:36px">Check your email</h1><p>If an account exists for <b>${esc(r.value.trim())}</b>, a reset link is on its way. It expires in 30 minutes.</p><p class="xs mut">In this preview no email is sent.</p><a class="btn ghost" href="#signin">Back to sign in</a>`}
+ if(f.id==='contactF'){const ok=need($('#cn'),'Enter your name.')&setErr($('#ce'),isEmail($('#ce').value)?'':'Enter a valid email so we can reply.')&need($('#cm'),'Tell us a little about what you need.');if(!ok)return;
+  $('#cbox').innerHTML=`<h2>Thanks, ${esc($('#cn').value.trim().split(' ')[0])}</h2><p>We've got your message about “${esc($('#ct').value.toLowerCase())}”. Someone from the team will reply to ${esc($('#ce').value.trim())} within two working days.</p><p class="xs mut">In this preview the message is not actually sent.</p><a class="btn ghost" href="#home">Back to home</a>`}
+ if(f.id==='profF'){const ok=need($('#pn'),'Enter your name.')&setErr($('#pe'),isEmail($('#pe').value)?'':'Enter a valid email.');if(!ok)return;store.user=Object.assign(user(),{name:$('#pn').value.trim(),email:$('#pe').value.trim(),title:$('#pt').value.trim()});save();go();toast('Profile saved.')}
+});
+go();
+}
+</script>
+</body>
+</html>
